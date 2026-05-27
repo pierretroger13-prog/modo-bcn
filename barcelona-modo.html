@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MODO BCN</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5A623;--red:#E8172E;--dark:#0D0D0D;--card:#202020;--card2:#2a2a2a;--text:#F0E8DC;--muted:#666;--green:#2ECC71;--blue:#3d9be9;--pink:#FF6B9D;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--dark);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden;max-width:430px;margin:0 auto;}
+::-webkit-scrollbar{display:none;}
+#splash{position:fixed;inset:0;z-index:999;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s,transform .6s;}
+#splash.hide{opacity:0;transform:scale(1.05);pointer-events:none;}
+.splash-flag{font-size:70px;animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.splash-title{font-family:'Bebas Neue',sans-serif;font-size:62px;letter-spacing:6px;color:var(--gold);text-shadow:0 0 40px rgba(245,166,35,.5);line-height:1;}
+.splash-sub{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.splash-btn{margin-top:32px;background:var(--red);color:#fff;border:none;padding:15px 44px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;border-radius:50px;cursor:pointer;animation:glow 2s infinite;}
+@keyframes glow{0%,100%{box-shadow:0 8px 30px rgba(232,23,46,.4)}50%{box-shadow:0 8px 50px rgba(232,23,46,.7)}}
+.splash-warn{font-size:11px;color:var(--muted);margin-top:6px;font-style:italic;}
+#app{display:none;flex-direction:column;min-height:100vh;padding-bottom:82px;}
+#app.visible{display:flex;}
+.header{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.97);backdrop-filter:blur(20px);padding:13px 16px 10px;border-bottom:1px solid rgba(245,166,35,.12);}
+.header-top{display:flex;align-items:center;justify-content:space-between;}
+.app-name{font-family:'Bebas Neue',sans-serif;font-size:25px;letter-spacing:4px;color:var(--gold);}
+.header-sub{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.level-badge{background:linear-gradient(135deg,var(--red),#e05a20);padding:5px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;white-space:nowrap;}
+.xp-container{margin-top:8px;}
+.xp-row{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:3px;}
+.xp-bar{height:3px;background:#252525;border-radius:2px;overflow:hidden;}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:2px;transition:width .5s;}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(14,14,14,.99);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.05);display:flex;z-index:50;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 1px 12px;background:none;border:none;color:var(--muted);font-size:7px;letter-spacing:.2px;cursor:pointer;transition:color .2s;font-family:'Space Grotesk',sans-serif;text-transform:uppercase;}
+.nav-btn .icon{font-size:18px;margin-bottom:2px;}
+.nav-btn.active{color:var(--gold);}
+.nav-btn.active .icon{filter:drop-shadow(0 0 5px rgba(245,166,35,.7));}
+.screen{display:none;padding:16px 14px;flex-direction:column;gap:13px;}
+.screen.active{display:flex;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:-5px;}
+.card{background:var(--card);border-radius:16px;padding:16px;border:1px solid rgba(255,255,255,.04);}
+.hero-card{background:linear-gradient(135deg,#1E0A0A,#2D0F1F);border:1px solid rgba(232,23,46,.25);border-radius:18px;padding:18px;position:relative;overflow:hidden;}
+.hero-card-title{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--red);line-height:1;margin-bottom:4px;}
+.hero-card-sub{font-size:12px;color:var(--muted);line-height:1.5;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold);line-height:1;}
+.stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.btn{padding:12px;border:none;border-radius:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:transform .1s;letter-spacing:.4px;width:100%;}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:var(--gold);color:#0D0D0D;}
+.btn-red{background:rgba(232,23,46,.12);color:var(--red);border:1.5px solid rgba(232,23,46,.25);}
+.btn-green{background:rgba(46,204,113,.12);color:var(--green);border:1.5px solid rgba(46,204,113,.25);}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.08);}
+.btn-row{display:flex;gap:9px;}
+.btn-row .btn{flex:1;}
+.toast{position:fixed;bottom:98px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--green);color:#0D0D0D;padding:8px 16px;border-radius:50px;font-weight:700;font-size:12px;z-index:300;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.87);backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#181818;border-radius:24px 24px 0 0;padding:20px 16px 36px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.34,1.56,.64,1);border:1px solid rgba(255,255,255,.07);border-bottom:none;position:relative;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:3px;background:#3a3a3a;border-radius:2px;margin:0 auto 16px;}
+.modal-close{position:absolute;top:13px;right:16px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--gold);margin-bottom:2px;}
+.modal-sub{font-size:11px;color:var(--muted);margin-bottom:18px;}
+.tip-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.tip-icon{font-size:26px;}
+.tip-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold);}
+.tip-sub{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+.tip-body{font-size:12px;color:var(--text);line-height:1.7;}
+.tip-body strong{color:var(--gold);}
+.tip-list{list-style:none;margin-top:7px;display:flex;flex-direction:column;gap:6px;}
+.tip-list li{padding-left:14px;position:relative;font-size:12px;line-height:1.5;}
+.tip-list li::before{content:'→';position:absolute;left:0;color:var(--red);}
+.tip-hl{margin-top:10px;padding:9px 11px;background:rgba(245,166,35,.07);border-radius:8px;border-left:3px solid var(--gold);font-size:11px;color:var(--gold);font-weight:600;line-height:1.5;}
+.cat-scroll{display:flex;gap:7px;overflow-x:auto;margin:0 -14px;padding:0 14px 4px;}
+.cat-chip{flex-shrink:0;padding:6px 14px;border-radius:50px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,.08);background:var(--card);color:var(--muted);transition:all .2s;white-space:nowrap;}
+.cat-chip.active{background:var(--gold);color:#0D0D0D;border-color:var(--gold);}
+.phrase-list{display:flex;flex-direction:column;gap:10px;}
+.phrase-card{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid rgba(255,255,255,.04);cursor:pointer;transition:transform .15s,border-color .2s;position:relative;overflow:hidden;}
+.phrase-card:active{transform:scale(.98);}
+.phrase-card.learned{border-color:rgba(46,204,113,.35);}
+.phrase-card.learned::after{content:'✓';position:absolute;top:11px;right:13px;color:var(--green);font-size:13px;font-weight:700;}
+.phrase-cat{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.phrase-es{font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:var(--gold);line-height:1.3;margin-bottom:3px;}
+.phrase-fr{font-size:12px;color:var(--text);margin-bottom:7px;}
+.pron{display:inline-block;padding:2px 7px;background:rgba(61,155,233,.1);border:1px solid rgba(61,155,233,.2);border-radius:5px;font-size:10px;color:var(--blue);font-family:monospace;margin-bottom:7px;}
+.phrase-tip{font-size:11px;color:var(--pink);padding:7px 11px;background:rgba(255,107,157,.07);border-radius:7px;border-left:2px solid rgba(255,107,157,.3);line-height:1.4;}
+.heat-row{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:9px;color:var(--muted);}
+.heat-dots{display:flex;gap:3px;}
+.heat-dot{width:7px;height:7px;border-radius:50%;background:#2a2a2a;}
+.heat-dot.on{background:var(--red);}
+.fc-area{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:6px;}
+.fc-prog{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--muted);text-align:center;}
+.flashcard{width:100%;min-height:230px;border-radius:22px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:linear-gradient(135deg,#131326,#141e30);border:1px solid rgba(245,166,35,.18);transition:transform .15s;user-select:none;}
+.flashcard:active{transform:scale(.97);}
+.fc-emoji{font-size:46px;margin-bottom:12px;}
+.fc-q{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;}
+.fc-word{font-family:'Playfair Display',serif;font-style:italic;font-size:30px;color:var(--gold);line-height:1.2;}
+.fc-answer{display:none;margin-top:14px;padding:11px 14px;background:rgba(245,166,35,.07);border-radius:11px;width:100%;font-size:14px;color:var(--text);line-height:1.6;white-space:pre-line;}
+.fc-answer.visible{display:block;}
+.fc-hint{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:6px;}
+.ctx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ctx-card{background:var(--card);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;border:1.5px solid rgba(255,255,255,.04);transition:all .2s;}
+.ctx-card:active{transform:scale(.97);}
+.ctx-emoji{font-size:32px;margin-bottom:8px;display:block;}
+.ctx-name{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;}
+.ctx-count{font-size:10px;color:var(--muted);margin-top:3px;}
+.mp-es{font-family:'Playfair Display',serif;font-style:italic;font-size:17px;color:var(--gold);margin-bottom:3px;}
+.mp-fr{font-size:12px;color:var(--text);margin-bottom:6px;}
+.mp-tip{font-size:11px;color:var(--pink);line-height:1.4;}
+.modal-phrase-list{display:flex;flex-direction:column;gap:12px;}
+.modal-phrase{background:#0f0f0f;border-radius:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.05);}
+.quartier-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.04);margin-bottom:10px;}
+.quartier-header{padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.quartier-emoji{font-size:24px;}
+.quartier-name{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;color:var(--gold);}
+.quartier-vibe{font-size:10px;color:var(--muted);margin-top:1px;}
+.quartier-body{padding:0 16px 14px;display:none;flex-direction:column;gap:10px;}
+.quartier-body.open{display:flex;}
+.place-row{display:flex;flex-direction:column;gap:3px;}
+.place-name{font-size:13px;font-weight:600;color:var(--text);}
+.place-addr{font-size:11px;color:var(--muted);}
+.place-tip{font-size:11px;color:var(--pink);line-height:1.4;margin-top:2px;}
+.place-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;}
+.place-tag{font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(245,166,35,.08);color:var(--gold);border:1px solid rgba(245,166,35,.15);}
+.guide-tip-card{background:var(--card);border-radius:13px;padding:13px 14px;border:1px solid rgba(255,255,255,.04);display:flex;gap:11px;align-items:flex-start;}
+.guide-tip-icon{font-size:20px;flex-shrink:0;}
+.guide-tip-text{font-size:12px;color:var(--text);line-height:1.6;}
+.guide-tip-text strong{color:var(--gold);}
+.scenario-list{display:flex;flex-direction:column;gap:10px;}
+.scenario-entry{background:var(--card);border-radius:14px;padding:14px 16px;cursor:pointer;border:1px solid rgba(255,255,255,.04);transition:transform .15s,border-color .2s;display:flex;align-items:center;gap:12px;}
+.scenario-entry:active{transform:scale(.98);}
+.scenario-entry.done{border-color:rgba(46,204,113,.3);}
+.sc-emoji{font-size:26px;}
+.sc-info{flex:1;}
+.sc-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1.5px;color:var(--gold);}
+.sc-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+.sc-status{font-size:11px;color:var(--green);font-weight:700;}
+.sc-game{display:flex;flex-direction:column;gap:14px;}
+.sc-ctx-card{background:linear-gradient(135deg,#0d1a2a,#1a1030);border-radius:16px;padding:16px;border:1px solid rgba(61,155,233,.2);}
+.sc-ctx-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.sc-scene{font-size:13px;color:var(--text);line-height:1.6;}
+.sc-scene strong{color:var(--blue);}
+.sc-her{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:var(--pink);margin-top:8px;line-height:1.4;}
+.sc-choices{display:flex;flex-direction:column;gap:8px;}
+.sc-choice{background:var(--card2);border-radius:12px;padding:12px 14px;cursor:pointer;border:1.5px solid rgba(255,255,255,.06);transition:all .2s;}
+.sc-choice:active{transform:scale(.98);}
+.sc-choice-es{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:var(--gold);margin-bottom:2px;}
+.sc-choice-fr{font-size:11px;color:var(--muted);}
+.sc-result{border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;}
+.sc-result.win{background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.25);}
+.sc-result.fail{background:rgba(232,23,46,.08);border:1px solid rgba(232,23,46,.2);}
+.sc-result.ok{background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);}
+.sc-result-icon{font-size:26px;}
+.sc-result-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;}
+.sc-result.win .sc-result-title{color:var(--green);}
+.sc-result.fail .sc-result-title{color:var(--red);}
+.sc-result.ok .sc-result-title{color:var(--gold);}
+.sc-result-text{font-size:12px;color:var(--text);line-height:1.6;}
+.sc-result-her{font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:var(--pink);margin-top:3px;}
+.sc-step-counter{font-size:10px;color:var(--muted);text-align:right;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="splash">
+  <span class="splash-flag">🇪🇸</span>
+  <div class="splash-title">MODO BCN</div>
+  <div class="splash-sub">Pierre &amp; Maxence &middot; Barcelone 2026</div>
+  <button class="splash-btn" onclick="enterApp()">ENTRER EN MODE BCN 🔥</button>
+  <div class="splash-warn">⚠️ App réservée aux adultes. Pierre + Maxence = ✅</div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <div><div class="app-name">MODO BCN 🇪🇸</div><div class="header-sub">Pierre &amp; Maxence &middot; BCN 2026</div></div>
+      <div class="level-badge" id="levelBadge">NOOB</div>
+    </div>
+    <div class="xp-container">
+      <div class="xp-row"><span>XP</span><span id="xpText">0 / 60</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xpBar"></div></div>
+    </div>
+  </div>
+
+  <div class="screen active" id="screen-home">
+    <div class="hero-card">
+      <div style="font-size:38px;margin-bottom:8px">🔥</div>
+      <div class="hero-card-title">BIENVENUE EN ESPAGNE</div>
+      <div class="hero-card-sub">Phrases, contextes, scénarios interactifs et guide complet de Barcelone.</div>
+    </div>
+    <div class="stat-grid">
+      <div class="card"><div class="stat-num" id="learnedCount">0</div><div class="stat-label">Phrases vues</div></div>
+      <div class="card"><div class="stat-num" id="xpHome">0</div><div class="stat-label">XP total</div></div>
+      <div class="card"><div class="stat-num" id="scenariosDone">0</div><div class="stat-label">Scénarios finis</div></div>
+      <div class="card"><div class="stat-num">7</div><div class="stat-label">Quartiers BCN</div></div>
+    </div>
+    <div class="section-title">Phrase du moment</div>
+    <div class="phrase-card" onclick="navTo('phrases')">
+      <div class="phrase-cat">💘 DRAGUE</div>
+      <div class="phrase-es">Oye, sé que esto es directo, pero me gustas.</div>
+      <div class="phrase-fr">Hé, je sais que c'est direct, mais tu me plais.</div>
+      <div class="pron">O-yè, sè kè ès-to ès di-rèk-to</div>
+      <div class="phrase-tip">💡 L'approche directe espagnole. Ton accent français en bonus = combo parfait.</div>
+    </div>
+    <div class="section-title">Conseil du jour</div>
+    <div class="card">
+      <div class="tip-header"><div class="tip-icon">🕐</div><div><div class="tip-title">HORAIRES BCN</div><div class="tip-sub">Ne ratez pas le coche</div></div></div>
+      <div class="tip-body"><ul class="tip-list">
+        <li><strong>21h–23h</strong> : Bars, tapas — abordez les locaux</li>
+        <li><strong>23h–1h</strong> : Pré-boîte — meilleure fenêtre</li>
+        <li><strong>1h–6h</strong> : Boîtes — là que ça se passe</li>
+        <li><strong>Barceloneta 15h</strong> : Plage + soleil + filles</li>
+      </ul>
+      <div class="tip-hl">⚠️ Couchés avant 2h = vous avez raté la soirée.</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="navTo('scenarios')" style="flex:1">🎭 Scénarios</button>
+      <button class="btn btn-ghost" onclick="navTo('guide')" style="flex:1">📍 Guide BCN</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-phrases">
+    <div class="cat-scroll">
+      <div class="cat-chip active" onclick="filterCat('all',this)">Tout 🔥</div>
+      <div class="cat-chip" onclick="filterCat('base',this)">Bases 📖</div>
+      <div class="cat-chip" onclick="filterCat('drague',this)">Drague 💘</div>
+      <div class="cat-chip" onclick="filterCat('escalade',this)">Escalade 🌡️</div>
+      <div class="cat-chip" onclick="filterCat('chambre',this)">Chambre 🔥</div>
+      <div class="cat-chip" onclick="filterCat('sortie',this)">Sorties 🍻</div>
+      <div class="cat-chip" onclick="filterCat('culture',this)">Culture 🏛️</div>
+      <div class="cat-chip" onclick="filterCat('gag',this)">Gags 😂</div>
+      <div class="cat-chip" onclick="filterCat('survie',this)">Survie ⚡</div>
+    </div>
+    <div class="phrase-list" id="phraseList"></div>
+  </div>
+
+  <div class="screen" id="screen-learn">
+    <div class="fc-area">
+      <div class="fc-prog" id="fcProgress">1 / 35</div>
+      <div class="flashcard" id="flashcard" onclick="revealCard()">
+        <div class="fc-emoji" id="fcEmoji">🇪🇸</div>
+        <div class="fc-q" id="fcQ">Traduis en espagnol :</div>
+        <div class="fc-word" id="fcWord">Chargement...</div>
+        <div class="fc-answer" id="fcAnswer"></div>
+      </div>
+      <div class="fc-hint" id="fcHint">👆 Tape pour révéler</div>
+      <div class="btn-row" id="fcButtons" style="display:none">
+        <button class="btn btn-red" onclick="nextCard(false)">😬 Pas su</button>
+        <button class="btn btn-green" onclick="nextCard(true)">✅ Connu !</button>
+      </div>
+      <button class="btn btn-primary" id="fcNext" style="display:none" onclick="newDeck()">Nouveau deck 🔀</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-context">
+    <div class="hero-card" style="padding:16px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);margin-bottom:4px">CHOISIR TON CONTEXTE</div>
+      <div style="font-size:12px;color:var(--muted)">Phrases 100% adaptées à la situation.</div>
+    </div>
+    <div class="ctx-grid">
+      <div class="ctx-card" onclick="openCtx('bar')"><span class="ctx-emoji">🍹</span><div class="ctx-name">BAR</div><div class="ctx-count">14 phrases</div></div>
+      <div class="ctx-card" onclick="openCtx('plage')"><span class="ctx-emoji">🏖️</span><div class="ctx-name">PLAGE</div><div class="ctx-count">11 phrases</div></div>
+      <div class="ctx-card" onclick="openCtx('boite')"><span class="ctx-emoji">🎉</span><div class="ctx-name">BOÎTE</div><div class="ctx-count">10 phrases</div></div>
+      <div class="ctx-card" onclick="openCtx('rue')"><span class="ctx-emoji">🚶</span><div class="ctx-name">RUE / JOUR</div><div class="ctx-count">10 phrases</div></div>
+      <div class="ctx-card" onclick="openCtx('chambre')"><span class="ctx-emoji">🔥</span><div class="ctx-name">CHAMBRE</div><div class="ctx-count">12 phrases</div></div>
+      <div class="ctx-card" onclick="openCtx('resto')"><span class="ctx-emoji">🍕</span><div class="ctx-name">RESTO</div><div class="ctx-count">9 phrases</div></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-guide">
+    <div class="hero-card" style="padding:16px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--red);margin-bottom:4px">🗺️ GUIDE BARCELONE</div>
+      <div style="font-size:12px;color:var(--muted)">Quartiers, adresses, tips pratiques.</div>
+    </div>
+    <div id="quartiersContainer"></div>
+    <div class="section-title">Tips pratiques</div>
+    <div id="guideTipsContainer" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+  <div class="screen" id="screen-scenarios">
+    <div class="hero-card" style="padding:16px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);margin-bottom:4px">🎭 SCÉNARIOS</div>
+      <div style="font-size:12px;color:var(--muted)">Simule une vraie conversation. Choisis ta réplique.</div>
+    </div>
+    <div id="scenarioListContainer" class="scenario-list"></div>
+    <div id="scenarioGame" class="sc-game" style="display:none"></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="navTo('home')"><span class="icon">🏠</span>Home</button>
+  <button class="nav-btn" id="nav-phrases" onclick="navTo('phrases')"><span class="icon">💬</span>Phrases</button>
+  <button class="nav-btn" id="nav-learn" onclick="navTo('learn')"><span class="icon">🎴</span>Apprendre</button>
+  <button class="nav-btn" id="nav-context" onclick="navTo('context')"><span class="icon">📋</span>Contextes</button>
+  <button class="nav-btn" id="nav-guide" onclick="navTo('guide')"><span class="icon">📍</span>BCN</button>
+  <button class="nav-btn" id="nav-scenarios" onclick="navTo('scenarios')"><span class="icon">🎭</span>Scénarios</button>
+</nav>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-sub" id="modalSub"></div>
+    <div class="modal-phrase-list" id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const phrases = [{"id": 1, "cat": "base", "emoji": "👋", "es": "Hola, ¿qué tal?", "fr": "Salut, ça va ?", "pron": "O-la, ké tal", "tip": "La base absolue. Sourire obligatoire.", "heat": 1}, {"id": 2, "cat": "base", "emoji": "😄", "es": "Me llamo Pierre, ¿y tú?", "fr": "Je m'appelle Pierre, et toi ?", "pron": "Mè ya-mo Pyèr", "tip": "Simple et direct. Donne ton vrai prénom.", "heat": 1}, {"id": 3, "cat": "base", "emoji": "🇫🇷", "es": "Soy francés, vengo de París.", "fr": "Je suis français, je viens de Paris.", "pron": "Soy fran-thès", "tip": "Dis París avec l'accent espagnol.", "heat": 1}, {"id": 4, "cat": "base", "emoji": "🗣️", "es": "Hablo un poco de español.", "fr": "Je parle un peu espagnol.", "pron": "A-blo un po-ko", "tip": "C'est vrai. Et c'est mignon à dire.", "heat": 1}, {"id": 5, "cat": "base", "emoji": "🔄", "es": "¿Puedes repetir más despacio?", "fr": "Tu peux répéter plus lentement ?", "pron": "Pwé-dès rè-pè-tir mas dès-pa-thyo", "tip": "Indispensable. Tu en auras besoin souvent.", "heat": 1}, {"id": 6, "cat": "base", "emoji": "🙏", "es": "Por favor / Gracias / De nada.", "fr": "S'il te plaît / Merci / De rien.", "pron": "Por fa-vor / Gra-thyas / Dè na-da", "tip": "Les 3 mots magiques. Sans ça tu es un barbare.", "heat": 1}, {"id": 7, "cat": "base", "emoji": "✅", "es": "Sí / No / Quizás.", "fr": "Oui / Non / Peut-être.", "pron": "Si / No / Ki-thas", "tip": "Quizás dit avec un sourire = tu la fais languir.", "heat": 1}, {"id": 8, "cat": "base", "emoji": "😅", "es": "No entiendo / No sé.", "fr": "Je ne comprends pas / Je ne sais pas.", "pron": "No èn-tyèn-do / No sè", "tip": "Honnêteté plus sourire = tu t'en sors toujours.", "heat": 1}, {"id": 9, "cat": "base", "emoji": "🤝", "es": "Mucho gusto.", "fr": "Enchanté.", "pron": "Mu-tcho gus-to", "tip": "Toujours mieux qu'un simple hola pour une intro.", "heat": 1}, {"id": 10, "cat": "base", "emoji": "📍", "es": "¿Dónde está el baño?", "fr": "Où sont les toilettes ?", "pron": "Don-dè ès-ta èl ba-nyo", "tip": "La question la plus importante de toute soirée.", "heat": 1}, {"id": 11, "cat": "base", "emoji": "💵", "es": "¿Cuánto cuesta?", "fr": "C'est combien ?", "pron": "Kwan-to kwès-ta", "tip": "Pour les taxis, restos, souvenirs.", "heat": 1}, {"id": 12, "cat": "base", "emoji": "🚖", "es": "La cuenta, por favor.", "fr": "L'addition, s'il vous plaît.", "pron": "La kwèn-ta, por fa-vor", "tip": "Payer la note = classe absolue.", "heat": 1}, {"id": 20, "cat": "drague", "emoji": "😍", "es": "Eres muy guapa.", "fr": "T'es très belle.", "pron": "È-rès mwi gwa-pa", "tip": "Direct mais sincère. Attends 2 minutes de convo avant.", "heat": 3}, {"id": 21, "cat": "drague", "emoji": "💘", "es": "Tienes unos ojos preciosos.", "fr": "T'as de très beaux yeux.", "pron": "Tyè-nès u-nos o-Rhos prè-thyo-sos", "tip": "Regarde-la dans les yeux en disant ça. Obligatoire.", "heat": 3}, {"id": 22, "cat": "drague", "emoji": "🍷", "es": "¿Te puedo invitar a una copa?", "fr": "Je peux t'offrir un verre ?", "pron": "Tè pwé-do im-bi-tar a u-na ko-pa", "tip": "Si elle accepte, tu payes, vous parlez. C'est parti.", "heat": 2}, {"id": 23, "cat": "drague", "emoji": "😜", "es": "Tu sonrisa me vuelve loco.", "fr": "Ton sourire me rend fou.", "pron": "Tu son-ri-sa mè bwèl-vè lo-ko", "tip": "Sort ça après 10 min. Elle va adorer.", "heat": 3}, {"id": 24, "cat": "drague", "emoji": "💃", "es": "¿Bailas conmigo?", "fr": "Tu danses avec moi ?", "pron": "Bai-las kon-mi-go", "tip": "En boîte, c'est parfois la seule phrase dont tu as besoin.", "heat": 2}, {"id": 25, "cat": "drague", "emoji": "📱", "es": "Dame tu número.", "fr": "Donne-moi ton numéro.", "pron": "Da-mè tu nu-mè-ro", "tip": "Direct et clair. Si l'ambiance est bonne, ça marche.", "heat": 2}, {"id": 26, "cat": "drague", "emoji": "📸", "es": "¿Me das tu Instagram?", "fr": "Tu me files ton Instagram ?", "pron": "Mè das tu ins-ta-gram", "tip": "En 2026, souvent plus facile que le numéro.", "heat": 2}, {"id": 27, "cat": "drague", "emoji": "🌙", "es": "¿Qué planes tienes esta noche?", "fr": "T'as quoi de prévu ce soir ?", "pron": "Ké pla-nès tyè-nès ès-ta no-tché", "tip": "Parfait pour checker si elle est libre.", "heat": 2}, {"id": 28, "cat": "drague", "emoji": "🔥", "es": "Me gustas mucho.", "fr": "Tu me plais beaucoup.", "pron": "Mè gus-tas mu-tcho", "tip": "Simple, direct, adulte. Les Espagnoles apprécient la franchise.", "heat": 3}, {"id": 29, "cat": "drague", "emoji": "🏠", "es": "¿Quieres venir a mi apartamento?", "fr": "Tu veux venir à mon appart ?", "pron": "Kyè-rès bè-nir a mi a-par-ta-mèn-to", "tip": "La grande question. Pour quand l'ambiance est vraiment chaude.", "heat": 3}, {"id": 30, "cat": "drague", "emoji": "✨", "es": "Oye, sé que esto es directo, pero me gustas.", "fr": "Hé, je sais que c'est direct, mais tu me plais.", "pron": "O-yè, sè kè ès-to ès di-rèk-to", "tip": "L'approche directe espagnole. Elle respecte le mec qui ose.", "heat": 3}, {"id": 31, "cat": "drague", "emoji": "🎵", "es": "Esta canción me encanta. ¿A ti?", "fr": "J'adore cette musique. Et toi ?", "pron": "Ès-ta kan-thyon mè èn-kan-ta", "tip": "Créer un point commun instantané.", "heat": 1}, {"id": 32, "cat": "drague", "emoji": "🌹", "es": "Eres la persona más interesante aquí.", "fr": "T'es la personne la plus intéressante ici.", "pron": "È-rès la pèr-so-na mas in-tè-rè-san-tè", "tip": "Fort, mais dit avec confiance et sourire ça passe.", "heat": 3}, {"id": 33, "cat": "drague", "emoji": "🌅", "es": "¿Quedamos mañana?", "fr": "On se voit demain ?", "pron": "Kè-da-mos ma-nya-na", "tip": "Pour concrétiser avant de se quitter.", "heat": 2}, {"id": 34, "cat": "drague", "emoji": "😏", "es": "¿Eres tan interesante como pareces?", "fr": "T'es aussi intéressante que t'en as l'air ?", "pron": "È-rès tan in-tè-rè-san-tè ko-mo pa-rè-thès", "tip": "Légèrement provocateur. Pour les mecs confiants.", "heat": 2}, {"id": 35, "cat": "drague", "emoji": "💬", "es": "Cuéntame algo de ti.", "fr": "Parle-moi de toi.", "pron": "Kwèn-ta-mè al-go dè ti", "tip": "Simple mais efficace pour ouvrir une vraie convo.", "heat": 1}, {"id": 40, "cat": "escalade", "emoji": "🌡️", "es": "Me encantas.", "fr": "Je craque pour toi.", "pron": "Mè èn-kan-tas", "tip": "Plus fort que me gustas. Pour quand les choses chauffent vraiment.", "heat": 3}, {"id": 41, "cat": "escalade", "emoji": "💋", "es": "Quiero besarte.", "fr": "Je veux t'embrasser.", "pron": "Kyè-ro bè-sar-tè", "tip": "Demander avant = swag maximal. Elle adore ça.", "heat": 3}, {"id": 42, "cat": "escalade", "emoji": "🔥", "es": "Hay mucha química entre nosotros, ¿no?", "fr": "Il y a beaucoup de chimie entre nous, non ?", "pron": "Ai mu-tcha ki-mya èn-trè no-sot-ros", "tip": "Nommer l'énergie entre vous = elle ne peut pas nier.", "heat": 3}, {"id": 43, "cat": "escalade", "emoji": "😮", "es": "Me tienes loco.", "fr": "Tu me rends dingue.", "pron": "Mè tyè-nès lo-ko", "tip": "Dit avec intensité dans les yeux. Très efficace.", "heat": 3}, {"id": 44, "cat": "escalade", "emoji": "🌙", "es": "No quiero que se acabe la noche.", "fr": "Je veux pas que la nuit se termine.", "pron": "No kyè-ro kè sè a-ka-bè la no-tché", "tip": "Romantique. Parfait pour proposer de continuer ailleurs.", "heat": 3}, {"id": 45, "cat": "escalade", "emoji": "🚪", "es": "Podemos ir a un sitio más tranquilo.", "fr": "On peut aller dans un endroit plus calme.", "pron": "Po-dè-mos ir a un si-tyo mas tran-ki-lo", "tip": "La proposition de partir ensemble sans être trop direct.", "heat": 3}, {"id": 46, "cat": "escalade", "emoji": "🤫", "es": "Llevo un rato pensando en besarte.", "fr": "Ça fait un moment que je pense à t'embrasser.", "pron": "Yè-vo un ra-to pèn-san-do", "tip": "Honnête et intense. Dans une conversation proche c'est puissant.", "heat": 3}, {"id": 47, "cat": "escalade", "emoji": "😏", "es": "Eres increíblemente atractiva.", "fr": "T'es incroyablement attirante.", "pron": "È-rès in-krè-i-blè-mèn-tè a-trak-ti-va", "tip": "Compliment adulte et direct. Pas vulgaire.", "heat": 3}, {"id": 50, "cat": "chambre", "emoji": "✋", "es": "¿Estás bien? / ¿Te gusta?", "fr": "Tu vas bien ? / Ça te plaît ?", "pron": "Ès-tas byèn / Tè gus-ta", "tip": "Communication = respect. Te différencie des goujats.", "heat": 2}, {"id": 51, "cat": "chambre", "emoji": "😮", "es": "Más / Más despacio / Para.", "fr": "Plus / Plus doucement / Stop.", "pron": "Mas / Mas dès-pa-thyo / Pa-ra", "tip": "Les 3 mots les plus importants. À connaître par coeur.", "heat": 3}, {"id": 52, "cat": "chambre", "emoji": "🛡️", "es": "¿Tienes condón?", "fr": "T'as un préservatif ?", "pron": "Tyè-nès kon-don", "tip": "Pose la question toi-même. Sécurité avant tout.", "heat": 3}, {"id": 53, "cat": "chambre", "emoji": "🥵", "es": "Eres muy sensual.", "fr": "T'es très sensuelle.", "pron": "È-rès mwi sèn-swal", "tip": "Compliment élégant pour chauffer l'ambiance.", "heat": 3}, {"id": 54, "cat": "chambre", "emoji": "🔥", "es": "Eres increíble.", "fr": "T'es incroyable.", "pron": "È-rès in-krè-i-blè", "tip": "Dans le bon moment, effet garanti.", "heat": 3}, {"id": 55, "cat": "chambre", "emoji": "❓", "es": "¿Qué te gusta?", "fr": "Qu'est-ce que tu aimes ?", "pron": "Ké tè gus-ta", "tip": "Communication ouverte = meilleur moment pour les deux.", "heat": 2}, {"id": 56, "cat": "chambre", "emoji": "😴", "es": "Quédate aquí esta noche.", "fr": "Reste ici cette nuit.", "pron": "Ké-da-tè a-ki ès-ta no-tché", "tip": "Si tu veux qu'elle reste. Direct et clair.", "heat": 2}, {"id": 57, "cat": "chambre", "emoji": "💕", "es": "Ha sido increíble, en serio.", "fr": "C'était vraiment incroyable.", "pron": "A si-do in-krè-i-blè, èn sè-ryo", "tip": "Clore le moment avec élégance. Elle s'en souviendra.", "heat": 2}, {"id": 58, "cat": "chambre", "emoji": "💞", "es": "Me gustas mucho, no solo por esto.", "fr": "Tu me plais vraiment, pas juste pour ça.", "pron": "Mè gus-tas mu-tcho, no so-lo por ès-to", "tip": "Si tu veux la revoir. Ça change tout au matin.", "heat": 2}, {"id": 59, "cat": "chambre", "emoji": "☀️", "es": "¿Quieres un café antes de irte?", "fr": "Tu veux un café avant de partir ?", "pron": "Kyè-rès un ka-fè an-tès dè ir-tè", "tip": "Pour le lendemain. Classe absolue.", "heat": 1}, {"id": 60, "cat": "chambre", "emoji": "🔑", "es": "Eres perfecta.", "fr": "T'es parfaite.", "pron": "È-rès pèr-fèk-ta", "tip": "Simple et puissant. Une seule fois, au bon moment.", "heat": 3}, {"id": 70, "cat": "sortie", "emoji": "🍻", "es": "¡Salud! / ¡Vamos!", "fr": "Santé ! / Allons-y !", "pron": "Sa-lud / Ba-mos", "tip": "Le toast espagnol. Clink avec enthousiasme et contact visuel.", "heat": 1}, {"id": 71, "cat": "sortie", "emoji": "🎉", "es": "¿A qué bar vais después?", "fr": "Vous allez dans quel bar après ?", "pron": "A ké bar bais dès-pwès", "tip": "Pour s'incruster naturellement dans leur programme.", "heat": 2}, {"id": 72, "cat": "sortie", "emoji": "🤙", "es": "¡Esto es una locura!", "fr": "C'est de la folie !", "pron": "Ès-to ès u-na lo-ku-ra", "tip": "Quand la soirée est dingue. Crée une émotion partagée.", "heat": 1}, {"id": 73, "cat": "sortie", "emoji": "🌃", "es": "Esta noche hay algo especial.", "fr": "Ce soir il se passe quelque chose de spécial.", "pron": "Ès-ta no-tché ai al-go ès-pè-thyal", "tip": "Phrase mystérieuse pour piquer la curiosité.", "heat": 2}, {"id": 74, "cat": "sortie", "emoji": "🍕", "es": "¿Conoces algún sitio para comer algo?", "fr": "Tu connais un endroit pour manger un truc ?", "pron": "Ko-no-thès al-gun si-tyo pa-ra ko-mèr", "tip": "Prétexte parfait pour continuer ensemble après le bar.", "heat": 2}, {"id": 75, "cat": "sortie", "emoji": "🚕", "es": "¿Compartimos taxi?", "fr": "On partage un taxi ?", "pron": "Kom-par-ti-mos tak-si", "tip": "Créer une raison logique d'aller au même endroit.", "heat": 2}, {"id": 80, "cat": "culture", "emoji": "⚽", "es": "¿Eres del Barça o del Español?", "fr": "T'es du Barça ou de l'Espanyol ?", "pron": "È-rès dèl Bar-tha o dèl ès-pa-nyol", "tip": "Brise la glace avec n'importe qui à Barcelone.", "heat": 1}, {"id": 81, "cat": "culture", "emoji": "🏛️", "es": "¿Cuál es tu barrio favorito de Barcelona?", "fr": "C'est quoi ton quartier préféré à Barcelone ?", "pron": "Kwal ès tu ba-rryo fa-vo-ri-to", "tip": "Montre que tu t'intéresses à leur ville.", "heat": 1}, {"id": 82, "cat": "culture", "emoji": "🌊", "es": "¿Cuándo vas a la playa normalmente?", "fr": "Tu vas à la plage quand, normalement ?", "pron": "Kwan-do bas a la pla-ya", "tip": "Pour planifier de vous retrouver là-bas.", "heat": 1}, {"id": 83, "cat": "culture", "emoji": "🍷", "es": "El vino aquí es mucho mejor que en Francia.", "fr": "Le vin ici est bien meilleur qu'en France.", "pron": "Èl vi-no a-ki ès mu-tcho mè-Rhor", "tip": "Dire ça = les Espagnols t'adorent instantanément.", "heat": 2}, {"id": 90, "cat": "gag", "emoji": "😂", "es": "Mi español es horrible, pero mi corazón es enorme.", "fr": "Mon espagnol est horrible, mais mon coeur est énorme.", "pron": "Mi ès-pa-nyol ès o-rri-blè", "tip": "Dit avec humour auto-dérisoire, elle va mourir de rire.", "heat": 2}, {"id": 91, "cat": "gag", "emoji": "🤡", "es": "Soy francés, lo siento.", "fr": "Je suis français, désolé.", "pron": "Soy fran-thès, lo syèn-to", "tip": "Les Espagnols adorent se moquer des Français. Joue le jeu.", "heat": 2}, {"id": 92, "cat": "gag", "emoji": "😅", "es": "¿Dónde está la biblioteca?", "fr": "Où est la bibliothèque ?", "pron": "Don-dè ès-ta la bi-blyo-tè-ka", "tip": "La phrase culte. Elle sait immédiatement d'où tu viens.", "heat": 1}, {"id": 93, "cat": "gag", "emoji": "🥐", "es": "Prefiero los croissants, pero a ti te prefiero más.", "fr": "Je préfère les croissants, mais je te préfère encore plus.", "pron": "Prè-fyè-ro los krwa-sans", "tip": "Compliment plus humour français = combo imbattable.", "heat": 3}, {"id": 94, "cat": "gag", "emoji": "🎭", "es": "No entiendo nada, pero me encanta escucharte.", "fr": "Je ne comprends rien, mais j'adore t'écouter.", "pron": "No èn-tyèn-do na-da", "tip": "Honnête ET flatteur. Elle parle, vous restez ensemble.", "heat": 2}, {"id": 95, "cat": "gag", "emoji": "🤔", "es": "¿Puedes enseñarme español? Prometo ser buen alumno.", "fr": "Tu peux m'apprendre l'espagnol ? Je promets d'être un bon élève.", "pron": "Pwé-dès èn-sè-nyar-mè ès-pa-nyol", "tip": "Prétexte parfait pour passer du temps ensemble.", "heat": 2}, {"id": 100, "cat": "survie", "emoji": "🚨", "es": "¡Llama a la policía! / ¡Ayuda!", "fr": "Appelez la police ! / À l'aide !", "pron": "Ya-ma a la po-li-thya / A-yu-da", "tip": "On espère ne jamais en avoir besoin.", "heat": 1}, {"id": 101, "cat": "survie", "emoji": "📶", "es": "¿Tienes WiFi? ¿Cuál es la contraseña?", "fr": "T'as le WiFi ? C'est quoi le mot de passe ?", "pron": "Tyè-nès wi-fi / La kon-tra-sè-nya", "tip": "Partout. Bars, restos, partout.", "heat": 1}, {"id": 102, "cat": "survie", "emoji": "🚕", "es": "Necesito un Bolt / Taxi.", "fr": "J'ai besoin d'un Bolt / Taxi.", "pron": "Nè-thè-si-to un Bolt", "tip": "Bolt est souvent moins cher qu'Uber à BCN.", "heat": 1}, {"id": 103, "cat": "survie", "emoji": "⚠️", "es": "Me han robado la cartera.", "fr": "On m'a volé mon portefeuille.", "pron": "Mè an ro-ba-do la kar-tè-ra", "tip": "Barceloneta et Rambla = pickpockets actifs. Faites gaffe.", "heat": 1}];
+const flashcards = [{"emoji": "💋", "q": "Je veux t'embrasser", "a": "Quiero besarte", "pron": "Kyè-ro bè-sar-tè"}, {"emoji": "🔥", "q": "Tu me plais beaucoup", "a": "Me gustas mucho", "pron": "Mè gus-tas mu-tcho"}, {"emoji": "🍷", "q": "Je peux t'offrir un verre ?", "a": "¿Te puedo invitar a una copa?", "pron": "Tè pwé-do im-bi-tar"}, {"emoji": "📱", "q": "Donne-moi ton numéro", "a": "Dame tu número", "pron": "Da-mè tu nu-mè-ro"}, {"emoji": "💃", "q": "Tu danses avec moi ?", "a": "¿Bailas conmigo?", "pron": "Bai-las kon-mi-go"}, {"emoji": "😍", "q": "T'es très belle", "a": "Eres muy guapa", "pron": "È-rès mwi gwa-pa"}, {"emoji": "🌙", "q": "T'as quoi de prévu ce soir ?", "a": "¿Qué planes tienes esta noche?", "pron": "Ké pla-nès tyè-nès"}, {"emoji": "🏠", "q": "Tu veux venir à mon appart ?", "a": "¿Quieres venir a mi apartamento?", "pron": "Kyè-rès bè-nir a mi a-par-ta-mèn-to"}, {"emoji": "🎉", "q": "C'est de la folie !", "a": "¡Esto es una locura!", "pron": "Ès-to ès u-na lo-ku-ra"}, {"emoji": "🥂", "q": "Santé !", "a": "¡Salud!", "pron": "Sa-lud"}, {"emoji": "😂", "q": "Je suis français, désolé", "a": "Soy francés, lo siento", "pron": "Soy fran-thès"}, {"emoji": "🌹", "q": "T'as de très beaux yeux", "a": "Tienes unos ojos preciosos", "pron": "Tyè-nès u-nos o-Rhos"}, {"emoji": "😄", "q": "Comment tu t'appelles ?", "a": "¿Cómo te llamas?", "pron": "Ko-mo tè ya-mas"}, {"emoji": "💘", "q": "Je craque pour toi", "a": "Me encantas", "pron": "Mè èn-kan-tas"}, {"emoji": "😊", "q": "Ton sourire me rend fou", "a": "Tu sonrisa me vuelve loco", "pron": "Tu son-ri-sa mè bwèl-vè lo-ko"}, {"emoji": "🚽", "q": "Où sont les toilettes ?", "a": "¿Dónde está el baño?", "pron": "Don-dè ès-ta èl ba-nyo"}, {"emoji": "💵", "q": "Ça coûte combien ?", "a": "¿Cuánto cuesta?", "pron": "Kwan-to kwès-ta"}, {"emoji": "🥵", "q": "T'es très sensuelle", "a": "Eres muy sensual", "pron": "È-rès mwi sèn-swal"}, {"emoji": "🌃", "q": "T'as quoi après ?", "a": "¿Qué haces después?", "pron": "Ké a-thès dès-pwès"}, {"emoji": "😴", "q": "Reste ici cette nuit", "a": "Quédate aquí esta noche", "pron": "Ké-da-tè a-ki"}, {"emoji": "💕", "q": "C'était vraiment incroyable", "a": "Ha sido increíble, en serio", "pron": "A si-do in-krè-i-blè"}, {"emoji": "🗺️", "q": "T'es de Barcelone ?", "a": "¿Eres de Barcelona?", "pron": "È-rès dè Bar-thè-lo-na"}, {"emoji": "🎵", "q": "J'adore cette musique", "a": "Esta canción me encanta", "pron": "Ès-ta kan-thyon mè èn-kan-ta"}, {"emoji": "✋", "q": "Ça te plaît ?", "a": "¿Te gusta?", "pron": "Tè gus-ta"}, {"emoji": "🌅", "q": "On se voit demain ?", "a": "¿Quedamos mañana?", "pron": "Kè-da-mos ma-nya-na"}, {"emoji": "💬", "q": "Parle-moi de toi", "a": "Cuéntame algo de ti", "pron": "Kwèn-ta-mè al-go dè ti"}, {"emoji": "🍺", "q": "Une bière s'il te plaît", "a": "Una cerveza, por favor", "pron": "U-na thèr-vè-tha"}, {"emoji": "😏", "q": "Il y a de la chimie entre nous", "a": "Hay química entre nosotros", "pron": "Ai ki-mya èn-trè no-sot-ros"}, {"emoji": "🤫", "q": "Je pense à t'embrasser depuis tout à l'heure", "a": "Llevo un rato pensando en besarte", "pron": "Yè-vo un ra-to pèn-san-do"}, {"emoji": "☕", "q": "Tu veux un café ?", "a": "¿Quieres un café?", "pron": "Kyè-rès un ka-fè"}, {"emoji": "🌙", "q": "Je veux pas que la nuit se termine", "a": "No quiero que se acabe la noche", "pron": "No kyè-ro kè sè a-ka-bè"}, {"emoji": "🤝", "q": "Enchanté", "a": "Mucho gusto", "pron": "Mu-tcho gus-to"}, {"emoji": "🛡️", "q": "T'as un préservatif ?", "a": "¿Tienes condón?", "pron": "Tyè-nès kon-don"}, {"emoji": "💞", "q": "Tu me plais vraiment, pas juste pour ça", "a": "Me gustas mucho, no solo por esto", "pron": "Mè gus-tas mu-tcho, no so-lo"}, {"emoji": "🥐", "q": "Je préfère les croissants mais je te préfère encore plus", "a": "Prefiero los croissants, pero a ti te prefiero más", "pron": "Prè-fyè-ro los krwa-sans"}];
+const contexts = {"bar": {"name": "🍹 AU BAR", "sub": "De l'arrivée au numéro. Sois prêt.", "phrases": [{"es": "¿Qué me recomiendas?", "fr": "Qu'est-ce que tu me recommandes ?", "tip": "Pour engager le barman ou la fille d'à côté."}, {"es": "Una cerveza / copa de vino tinto, por favor.", "fr": "Une bière / un verre de vin rouge, s'il vous plaît.", "tip": "Tu commandes en espagnol, déjà un point."}, {"es": "¿Esta silla está ocupada?", "fr": "Cette chaise est prise ?", "tip": "Brise-glace naturel pour t'approcher d'un groupe."}, {"es": "Hace calor aquí, ¿no?", "fr": "Il fait chaud ici, non ?", "tip": "Observation innocente pour démarrer une convo."}, {"es": "¿Te puedo invitar a una copa?", "fr": "Je peux t'offrir un verre ?", "tip": "Direct. Si elle accepte tu payes et vous parlez."}, {"es": "¡Salud! ¿Cómo te llamas?", "fr": "Santé ! Comment tu t'appelles ?", "tip": "Trinquer plus prénom = combo social parfait."}, {"es": "¿De dónde eres?", "fr": "T'es d'où ?", "tip": "Ouvre la conversation sur l'identité."}, {"es": "Eres la persona más interesante aquí.", "fr": "T'es la personne la plus intéressante ici.", "tip": "Fort mais stylé si dit avec confiance."}, {"es": "Esta canción me encanta. ¿A ti?", "fr": "J'adore cette musique. Et toi ?", "tip": "La musique comme prétexte à tout."}, {"es": "Nos quedamos aquí o vamos a otro sitio.", "fr": "On reste ici ou on va ailleurs ?", "tip": "Tu prends l'initiative. C'est attractif."}, {"es": "¿Me das tu Instagram?", "fr": "Tu me files ton Instagram ?", "tip": "En 2026, souvent plus facile que le numéro."}, {"es": "Ha sido un placer conocerte.", "fr": "C'était un plaisir de te rencontrer.", "tip": "Classer sa sortie même si rien ne s'est passé."}, {"es": "¿A qué bar vais después?", "fr": "Vous allez dans quel bar après ?", "tip": "Pour s'incruster naturellement dans leur programme."}, {"es": "Tengo a mi amigo aquí, ¿y tú estás con amigas?", "fr": "J'ai mon pote ici, et toi t'es avec des amies ?", "tip": "Stratégie duo, prépare le terrain pour Maxence."}]}, "plage": {"name": "🏖️ À LA PLAGE", "sub": "Barceloneta, soleil, stratégie offensive.", "phrases": [{"es": "Hace mucho calor hoy, ¿no?", "fr": "Il fait très chaud aujourd'hui, non ?", "tip": "L'icebreaker solaire par excellence."}, {"es": "¿Me puedes poner crema en la espalda?", "fr": "Tu peux me mettre de la crème dans le dos ?", "tip": "Classique intemporel. Grand sourire obligatoire."}, {"es": "El mar está increíble hoy.", "fr": "La mer est incroyable aujourd'hui.", "tip": "Simple, positif, ouvre une conversation."}, {"es": "¿Juegas al pádel playa?", "fr": "Tu joues au beach padel ?", "tip": "Proposer un jeu sans prétexte romantique."}, {"es": "¿Eres de Barcelona?", "fr": "T'es de Barcelone ?", "tip": "Différencie les locales des touristes."}, {"es": "El agua está fría, ¿verdad?", "fr": "L'eau est froide, non ?", "tip": "Après un bain, transition naturelle vers la convo."}, {"es": "¿Me guardas el sitio un momento?", "fr": "Tu me gardes ma place une seconde ?", "tip": "Créer une mini-dépendance positive."}, {"es": "Eres la más guapa de toda la playa.", "fr": "T'es la plus belle de toute la plage.", "tip": "Grand classique. Dit en riant encore mieux."}, {"es": "¿Conoces algún buen chiringuito?", "fr": "Tu connais un bon bar de plage ?", "tip": "Prétexte parfait pour continuer ensemble."}, {"es": "¿Te quedas aquí esta tarde?", "fr": "Tu restes là cet après-midi ?", "tip": "Checker si vous allez vous recroiser."}, {"es": "¿Vienes a tomar algo con nosotros?", "fr": "Tu viens prendre un verre avec nous ?", "tip": "Invitation directe au groupe."}]}, "boite": {"name": "🎉 EN BOÎTE", "sub": "Volume à fond, phrases qui percutent.", "phrases": [{"es": "¡Esta música es increíble!", "fr": "Cette musique est incroyable !", "tip": "Partager l'émotion du moment = lien immédiat."}, {"es": "¿Bailas conmigo?", "fr": "Tu danses avec moi ?", "tip": "Trois mots. C'est tout ce dont tu as besoin."}, {"es": "¡Bailas increíble!", "fr": "Tu danses incroyablement bien !", "tip": "Même si c'est pas vrai. Dit en souriant elle rit."}, {"es": "No te escucho, ven más cerca.", "fr": "Je t'entends pas, viens plus près.", "tip": "Stratégique. Elle se rapproche physiquement."}, {"es": "¿Puedo escribirte algo?", "fr": "Je peux t'écrire quelque chose ?", "tip": "Passer le téléphone dans le bruit. Ça marche."}, {"es": "Salgo un momento, ¿vienes?", "fr": "Je sors une minute, tu viens ?", "tip": "L'isoler pour parler = étape cruciale."}, {"es": "Esta noche ha sido mágica.", "fr": "Cette nuit a été magique.", "tip": "En fin de soirée. Nostalgique = touchant."}, {"es": "¿Qué haces después?", "fr": "T'as quoi après ?", "tip": "Court, direct, efficace."}, {"es": "No quiero que se acabe la noche.", "fr": "Je veux pas que la nuit se termine.", "tip": "Romantique. Pour proposer de continuer ailleurs."}, {"es": "Aquí hace mucho calor, ¿salimos un momento?", "fr": "Il fait super chaud ici, on sort une seconde ?", "tip": "Prétexte pratique pour vous retrouver seuls."}]}, "rue": {"name": "🚶 DANS LA RUE", "sub": "Aborder en plein jour comme un pro.", "phrases": [{"es": "Perdona, ¿tienes hora?", "fr": "Excuse-moi, t'as l'heure ?", "tip": "Prétexte classique. Après tu enchaînes sur autre chose."}, {"es": "Oye, sé que esto es raro, pero me gustas.", "fr": "Hé, je sais que c'est bizarre, mais tu me plais.", "tip": "L'approche directe diurne. Audacieux = respect."}, {"es": "¿De dónde eres con esa sonrisa?", "fr": "D'où tu viens avec ce sourire-là ?", "tip": "Compliment plus question = conversation garantie."}, {"es": "Tengo hambre, ¿conoces algún sitio bueno?", "fr": "J'ai faim, tu connais un endroit sympa ?", "tip": "Elle répond, tu proposes de l'accompagner."}, {"es": "Espera, ¿cómo te llamas?", "fr": "Attends, tu t'appelles comment ?", "tip": "Quand elle passe vite. Espera plus sourire = elle s'arrête."}, {"es": "¿Qué haces por aquí?", "fr": "Qu'est-ce que tu fais par ici ?", "tip": "Question naturelle qui ouvre n'importe quelle conversation."}, {"es": "Oye, eres muy guapa. ¿Puedo invitarte a un café?", "fr": "Hé, t'es vraiment belle. Je peux t'offrir un café ?", "tip": "Direct plus proposition immédiate = efficace en journée."}, {"es": "Me parece que nos hemos visto antes.", "fr": "Je crois qu'on s'est déjà vus quelque part.", "tip": "Elle sait que c'est un prétexte. Elle aime ça quand même."}, {"es": "¿Eres tan interesante como pareces?", "fr": "T'es aussi intéressante que t'en as l'air ?", "tip": "Légèrement provocateur. Pour les plus confiants."}, {"es": "Oye, me caes muy bien. ¿Te apetece un café ahora?", "fr": "Hé, tu me plais vraiment. Tu veux un café maintenant ?", "tip": "Proposition immédiate pour concrétiser."}]}, "chambre": {"name": "🔥 DANS LA CHAMBRE", "sub": "Vocabulaire pour être compris au bon moment.", "phrases": [{"es": "Me encantas muchísimo.", "fr": "Je craque vraiment pour toi.", "tip": "Pour établir l'ambiance et montrer ton intérêt sincère."}, {"es": "Quiero besarte.", "fr": "Je veux t'embrasser.", "tip": "Demander = swag. Elle apprécie le respect."}, {"es": "¿Estás bien? ¿Te gusta?", "fr": "Tu vas bien ? Ça te plaît ?", "tip": "Communication = indispensable. Te différencie des goujats."}, {"es": "Más / Más despacio / Para un momento.", "fr": "Plus / Plus doucement / Stop un instant.", "tip": "Les 3 mots les plus importants. Apprenez-les tous les deux."}, {"es": "¿Tienes condón?", "fr": "T'as un préservatif ?", "tip": "Pose la question toi-même. Sécurité avant tout."}, {"es": "Eres increíble / Eres perfecta.", "fr": "T'es incroyable / T'es parfaite.", "tip": "Dans le bon moment, effet garanti."}, {"es": "¿Qué te gusta?", "fr": "Qu'est-ce que tu aimes ?", "tip": "Communication ouverte = meilleur moment pour les deux."}, {"es": "Quédate aquí esta noche.", "fr": "Reste ici cette nuit.", "tip": "Si tu veux qu'elle reste. Direct et clair."}, {"es": "Ha sido increíble, en serio.", "fr": "C'était vraiment incroyable.", "tip": "Clore le moment avec élégance."}, {"es": "Me gustas mucho, no solo por esto.", "fr": "Tu me plais vraiment, pas juste pour ça.", "tip": "Si tu veux la revoir. Ça change tout au matin."}, {"es": "¿Quieres un café?", "fr": "Tu veux un café ?", "tip": "Classe absolue. Le lendemain matin, toujours."}, {"es": "Me alegro de haberte conocido.", "fr": "Je suis content de t'avoir rencontrée.", "tip": "Sortie élégante quelle que soit la situation."}]}, "resto": {"name": "🍕 AU RESTO", "sub": "Manger comme des locaux, pas des touristes.", "phrases": [{"es": "¿Nos puede recomendar algo?", "fr": "Vous pouvez nous recommander quelque chose ?", "tip": "Le serveur devient ton allié et tu sembles local."}, {"es": "Está buenísimo.", "fr": "C'est vraiment délicieux.", "tip": "Complimenter la cuisine = bonne humeur assurée."}, {"es": "¿Tenéis vino de la casa?", "fr": "Vous avez un vin de la maison ?", "tip": "Moins cher, souvent très bon à BCN."}, {"es": "¿Me trae la carta, por favor?", "fr": "Vous m'apportez la carte, s'il vous plaît ?", "tip": "Plus poli que de faire signe sans parler."}, {"es": "¿Compartimos?", "fr": "On partage ?", "tip": "Pour partager des tapas. Geste de convivialité."}, {"es": "La cuenta, ¿nos la puede traer?", "fr": "Vous pouvez nous apporter l'addition ?", "tip": "Poli et direct."}, {"es": "Sin cebolla, por favor.", "fr": "Sans oignon, s'il vous plaît.", "tip": "Adapte avec ce que tu veux éviter."}, {"es": "Un menú del día, por favor.", "fr": "Un menu du jour, s'il vous plaît.", "tip": "10-14 euros pour entrée+plat+dessert+vin. Indispensable le midi."}, {"es": "¿Dónde está el servicio?", "fr": "Où sont les toilettes ?", "tip": "Version plus polie dans un resto."}]}};
+const quartiers = [{"emoji": "🏖️", "name": "BARCELONETA", "vibe": "Plage - Journée - Aborder en maillot", "body": "La plage iconique. Arrivez <strong>avant 14h</strong> pour une bonne place. Le long du passeig, les filles se baladent, jouent au volley, lisent. Parfait pour aborder naturellement.", "places": [{"name": "La Cova Fumada", "addr": "C/ del Baluard, 56", "tip": "Pas de sign. Meilleures croquetas de BCN. Cash only, arrive tôt.", "tags": ["Mythique", "Cash only", "Midi"]}, {"name": "Barceloneta Beach Bar", "addr": "Passeig Marítim, 36", "tip": "Bières froides, vue plage, bonne ambiance en fin après-midi.", "tags": ["Terrasse", "Apéro", "Vue mer"]}, {"name": "CDLC", "addr": "Passeig Marítim, 32", "tip": "Club de plage chic. De jour c'est lounge, la nuit ça devient boîte.", "tags": ["Club", "Soir", "BCN elite"]}]}, {"emoji": "🍹", "name": "EL BORN / EIXAMPLE", "vibe": "Bars branchés - Locaux - Meilleure ambiance", "body": "<strong>El Born</strong> = le quartier le plus authentique. Rues médiévales, bars sympas, filles qui habitent vraiment BCN. <strong>Eixample</strong> = bars avec terrasses, clientèle 25-35 ans.", "places": [{"name": "El Xampanyet", "addr": "C/ de Montcada, 22", "tip": "Bar à cava mythique depuis 1929. Cava maison à 2 euros. Toujours blindé.", "tags": ["Mythique", "Locaux", "Cava"]}, {"name": "Bar Marsella", "addr": "C/ de Sant Pau, 65", "tip": "Le bar le plus vieux de BCN (1820). Intime, idéal pour une conversation.", "tags": ["Historique", "Intime", "Authentique"]}, {"name": "Dry Martini", "addr": "C/ d'Enric Granados, 93", "tip": "Cocktails parfaits, clientèle chic. Cher mais une expérience.", "tags": ["Cocktails", "Classe", "Eixample"]}, {"name": "Senyor Vermut", "addr": "Pg. Sant Joan, 10", "tip": "Meilleur endroit pour le vermut traditionnel avec pintxos.", "tags": ["Vermut", "Apéro", "Locaux"]}]}, {"emoji": "🎉", "name": "BOITES DE NUIT", "vibe": "1h du mat à 6h - c'est ici que ça se passe", "body": "N'entrez <strong>jamais avant minuit</strong>. Idéalement 1h-2h. La plupart sont sur le Passeig Marítim ou dans le Port Olímpic. Dress code : soigné mais pas trop formel.", "places": [{"name": "Opium Barcelona", "addr": "Passeig Marítim, 34", "tip": "La plus connue. Clientèle internationale, musique house.", "tags": ["Incontournable", "Mixte", "House"]}, {"name": "Pacha Barcelona", "addr": "Passeig Marítim, 38", "tip": "Ambiance plus chic. DJs connus. Entrée 15-20 euros.", "tags": ["Chic", "DJ", "Port Olímpic"]}, {"name": "Ants (Sala Apolo)", "addr": "C/ de la Nou de la Rambla, 113", "tip": "Pour la techno sérieuse. Clientèle locale et internationale.", "tags": ["Techno", "Underground", "Locaux"]}, {"name": "Razzmatazz", "addr": "C/ dels Almogàvers, 122", "tip": "5 salles = 5 styles de musique. La boîte la plus connue des locaux.", "tags": ["Légendaire", "5 salles", "Alt"]}]}, {"emoji": "🌆", "name": "GRACIA / SANT ANTONI", "vibe": "Quartiers locaux - Authentique - Pas de touristes", "body": "<strong>Gràcia</strong> = LE quartier des Barcelonais qui évitent les touristes. Petites places, bars de quartier, ambiance village dans la ville.", "places": [{"name": "Plaça del Sol", "addr": "Gràcia", "tip": "Grande place avec bars autour. Parfait pour l'apéro en terrasse.", "tags": ["Terrasse", "Apéro", "Locaux"]}, {"name": "Bar Calders", "addr": "C/ del Parlament, 25", "tip": "Le bar cool de Sant Antoni. Vermut le dimanche, clientèle 25-35.", "tags": ["Branché", "Vermut", "Weekend"]}]}, {"emoji": "🌅", "name": "BUNKERS DU CARMEL", "vibe": "Vue 360 - Coucher de soleil - Date parfaite", "body": "La <strong>meilleure vue panoramique</strong> de BCN. Gratuit. Y aller à <strong>19h</strong> pour voir le coucher de soleil sur toute la ville et la Méditerranée. Le spot date absolu.", "places": [{"name": "Bunkers del Carmel", "addr": "C/ de Mühlberg, El Carmel", "tip": "Gratuit. 19h = coucher de soleil parfait. Vue 360 sur toute BCN. Amène une fille ici et c'est plié.", "tags": ["Gratuit", "Vue 360", "Date parfaite"]}]}, {"emoji": "🍽️", "name": "MANGER COMME DES LOCAUX", "vibe": "Tapas - Pintxos - Horaires espagnols", "body": "<strong>Horaires :</strong> déjeuner 14h-16h, dîner 21h-23h. Avant = touristes. Le <strong>menú del día</strong> = 10-14 euros le midi, entrée+plat+dessert+vin.", "places": [{"name": "Cervecería Catalana", "addr": "C/ de Mallorca, 236", "tip": "File d'attente souvent, mais les pintxos valent le coup.", "tags": ["Pintxos", "Populaire", "Eixample"]}, {"name": "Bar Cañete", "addr": "C/ de la Unió, 17", "tip": "Tapas haut de gamme. Un peu cher mais les meilleures croquetas.", "tags": ["Tapas", "Haut de gamme", "Centre"]}]}, {"emoji": "🗺️", "name": "TIPS MOBILITE", "vibe": "Metro, Bolt, arnaques à éviter", "body": "<strong>Metro T10</strong> (10 trajets) = 11,35 euros, indispensable. <strong>Bolt est souvent 30% moins cher qu'Uber</strong> à BCN. La Rambla et Barceloneta = zones à pickpockets.", "places": [{"name": "Bolt", "addr": "App à télécharger", "tip": "Moins cher qu'Uber à BCN. Indispensable pour rentrer la nuit.", "tags": ["Transport", "Nuit", "Économique"]}]}];
+const guideTips = [{"icon": "💰", "text": "<strong>Budget moyen :</strong> Bière = 3-5 euros, Cocktail = 8-12 euros, Entrée boîte = 15-25 euros avec conso. Mange le midi en menú del día pour 12 euros et fais des folies le soir."}, {"icon": "🚇", "text": "<strong>Transport :</strong> Metro T10 (10 trajets) = 11,35 euros. Bolt est souvent 30% moins cher qu'Uber à BCN."}, {"icon": "📱", "text": "<strong>Apps indispensables :</strong> Bolt (taxi), Google Maps en mode offline, Google Translate avec la caméra pour les menus en catalan."}, {"icon": "⚠️", "text": "<strong>Sécurité :</strong> La Rambla et Barceloneta = pickpockets actifs. Téléphone dans la poche avant. Pas de portefeuille dans la poche arrière."}, {"icon": "🗣️", "text": "<strong>Langue :</strong> À BCN les gens parlent catalan entre eux mais basculent en espagnol si tu essaies. L'anglais marche partout. L'espagnol = respect instantané."}, {"icon": "🥂", "text": "<strong>Dress code boîtes :</strong> Propre et soigné. Pas de short, pas de tongs. Chemise ouverte sur un t-shirt blanc = parfait. Les portiers écartent les groupes de mecs mal sapés."}, {"icon": "☀️", "text": "<strong>Météo :</strong> En été, 28-35 degrés. Crème solaire obligatoire sur la plage. Fontaines publiques nombreuses et gratuites dans toute la ville."}, {"icon": "🎟️", "text": "<strong>Réservations :</strong> La Sagrada Família, le Parc Güell, réserve en ligne. Sans résa = 2h de file d'attente minimum."}];
+const scenarios = [{"id": "sc1", "emoji": "🍹", "title": "AU BAR", "desc": "Tu aperçois une fille seule au bar. Tu y vas.", "steps": [{"scene": "<strong>22h30, bar El Born.</strong> Une fille seule attend sa commande. Barcelonaise. Tu t'approches.", "her": "", "choices": [{"es": "Hola, ¿esperas a alguien?", "fr": "Salut, t'attends quelqu'un ?", "result": "win", "icon": "✅", "title": "PARFAIT", "herReply": "No, a mis amigas... pero todavía no han llegado.", "herFr": "Non, mes amies arrivent bientôt.", "text": "Direct mais pas pesant. Elle s'ouvre. Tu as une fenêtre. Enchaîne.", "xp": 20}, {"es": "Oye, ¿qué recomiendas aquí?", "fr": "Qu'est-ce que tu recommandes ici ?", "result": "ok", "icon": "😏", "title": "PAS MAL", "herReply": "Uf, depende... ¿qué te gusta?", "herFr": "Ça dépend, t'aimes quoi ?", "text": "Neutre mais ça ouvre la convo. Moins d'impact que l'approche directe.", "xp": 10}, {"es": "Perdona, ¿está ocupado este sitio?", "fr": "Excuse-moi, cette place est prise ?", "result": "fail", "icon": "😬", "title": "TROP SOFT", "herReply": "No...", "herFr": "Non...", "text": "Elle dit non et se retourne. Trop indirect.", "xp": 3}]}, {"scene": "Elle t'a dit que ses amies arrivent bientôt. C'est le bon moment.", "her": "¿Y tú, de dónde eres?", "herFr": "Et toi, t'es d'où ?", "choices": [{"es": "Soy francés, de París. Primera vez en Barcelona.", "fr": "Je suis français, de Paris. Première fois à Barcelone.", "result": "win", "icon": "✅", "title": "EXCELLENT", "herReply": "¡Ah, francés! ¿Y qué te parece Barcelona?", "herFr": "Ah, français ! Tu trouves ça comment Barcelone ?", "text": "Honnête et ouvert. Elle enchaîne avec une question. La convo roule.", "xp": 20}, {"es": "Soy de Francia pero no importa. ¿Cómo te llamas?", "fr": "Je suis de France mais peu importe. Comment tu t'appelles ?", "result": "ok", "icon": "😏", "title": "AUDACIEUX", "herReply": "Soy Lucía... ¿por qué no importa?", "herFr": "Je suis Lucía... pourquoi peu importe ?", "text": "Elle est piquée par ta réponse décalée. Risqué mais intéressant.", "xp": 15}, {"es": "Perdona, no hablo mucho español...", "fr": "Désolé, je parle pas beaucoup espagnol...", "result": "fail", "icon": "😬", "title": "SE NOYER", "herReply": "Ah, no pasa nada.", "herFr": "Ah, pas de souci.", "text": "Tu t'excuses au lieu d'avancer. Utilise ton accent comme charme, pas comme excuse.", "xp": 3}]}, {"scene": "Ses amies arrivent dans 5 minutes. Tu dois conclure.", "her": "Mis amigas llegan en unos minutos...", "herFr": "Mes amies arrivent dans quelques minutes...", "choices": [{"es": "Antes de que lleguen, dame tu número.", "fr": "Avant qu'elles arrivent, donne-moi ton numéro.", "result": "win", "icon": "🔥", "title": "AUDACIEUX ET DIRECT", "herReply": "*sourit* Toma.", "herFr": "*sourit* Tiens.", "text": "Tu prends l'initiative au bon moment. Numéro obtenu. Bien joué.", "xp": 30}, {"es": "¿Puedo quedarme con vosotras esta noche?", "fr": "Je peux rester avec vous ce soir ?", "result": "ok", "icon": "😏", "title": "STRATEGIE GROUPE", "herReply": "Bueno... si quieres...", "herFr": "Bof, si tu veux...", "text": "Tu es dans la zone ami du groupe. Plus dur d'en sortir.", "xp": 10}, {"es": "Que lo pases bien. Hasta luego.", "fr": "Passe une bonne soirée. À plus.", "result": "fail", "icon": "😅", "title": "FUITE", "herReply": "Igualmente...", "herFr": "Toi aussi...", "text": "Tu pars sans prendre le numéro. Elle t'oubliera dans 20 minutes.", "xp": 3}]}]}, {"id": "sc2", "emoji": "🏖️", "title": "LA PLAGE", "desc": "Barceloneta, 15h. Elle est allongée seule.", "steps": [{"scene": "<strong>Barceloneta, 15h.</strong> Une fille allongée sur sa serviette, lunettes de soleil, écouteurs. Elle ne dort pas.", "her": "", "choices": [{"es": "Perdona, ¿me puedes guardar el sitio un momento?", "fr": "Excuse-moi, tu peux me garder ma place une seconde ?", "result": "win", "icon": "✅", "title": "MALIN", "herReply": "Claro, sin problema.", "herFr": "Bien sûr, pas de souci.", "text": "Mini-lien sans pression. Tu reviens, tu remercies, tu enchaînes.", "xp": 20}, {"es": "Hola, ¿está libre el sitio de al lado?", "fr": "Salut, la place à côté est libre ?", "result": "ok", "icon": "😏", "title": "CORRECT", "herReply": "Sí, está libre.", "herFr": "Oui, elle est libre.", "text": "Tu t'installes à côté et tu attends le bon moment.", "xp": 10}, {"es": "Oye, eres muy guapa.", "fr": "Hé, t'es très belle.", "result": "ok", "icon": "💪", "title": "COURAGEUX", "herReply": "*enlève un écouteur* ¿Qué?", "herFr": "*enlève un écouteur* Quoi ?", "text": "Ultra direct. Peut très bien marcher selon ton sourire.", "xp": 15}]}, {"scene": "Tu es installé à côté. Elle a retiré ses écouteurs.", "her": "¿De dónde eres? No eres español, ¿verdad?", "herFr": "T'es d'où ? T'es pas espagnol, hein ?", "choices": [{"es": "¿Se me nota tanto? Soy francés. Pierre.", "fr": "Ça se voit tant que ça ? Je suis français. Pierre.", "result": "win", "icon": "✅", "title": "PARFAIT", "herReply": "*rit* Un poco sí. Soy Martina.", "herFr": "*rit* Un peu oui. Je suis Martina.", "text": "Humour auto-dérisoire plus ton prénom = naturel et charmant.", "xp": 20}, {"es": "Sí, soy de París. ¿Eres de Barcelona?", "fr": "Oui, je suis de Paris. T'es de Barcelone ?", "result": "ok", "icon": "😏", "title": "CLASSIQUE", "herReply": "Sí, nacida y criada aquí.", "herFr": "Oui, née et élevée ici.", "text": "Correct mais sans surprise.", "xp": 10}, {"es": "No, no soy español... ¿se nota?", "fr": "Non, je suis pas espagnol... ça se remarque ?", "result": "fail", "icon": "😬", "title": "DEFENSIF", "herReply": "Un poco...", "herFr": "Un peu...", "text": "Réponse défensive. Assume ton identité, joue dessus.", "xp": 3}]}, {"scene": "20 minutes de conversation. Le soleil commence à descendre.", "her": "", "choices": [{"es": "¿Conoces algún chiringuito bueno? Muero de sed.", "fr": "Tu connais un bon bar de plage ? Je meurs de soif.", "result": "win", "icon": "🔥", "title": "TRANSITION NATURELLE", "herReply": "¡Sí! Hay uno muy bueno aquí al lado.", "herFr": "Oui ! Il y en a un très bien juste à côté.", "text": "Raison naturelle de continuer ensemble. Transition plage vers bar réussie.", "xp": 30}, {"es": "¿Tienes planes esta noche?", "fr": "T'as des plans ce soir ?", "result": "ok", "icon": "😏", "title": "DIRECT MAIS OK", "herReply": "Depende... ¿por qué?", "herFr": "Ça dépend... pourquoi ?", "text": "Direct ça marche. Mieux vaut continuer ensemble maintenant d'abord.", "xp": 15}, {"es": "Ha sido un placer. Hasta luego.", "fr": "C'était sympa. À plus.", "result": "fail", "icon": "😅", "title": "FUITE", "herReply": "Igualmente.", "herFr": "Pareil.", "text": "Tu pars sans rien proposer. Elle t'oubliera avant que tu fasses 10 mètres.", "xp": 3}]}]}, {"id": "sc3", "emoji": "🎉", "title": "EN BOITE", "desc": "Tu vois une fille sur la piste. Tu tentes.", "steps": [{"scene": "<strong>Opium, 2h du mat.</strong> Musique forte. Une fille danse avec son amie. Elle croise ton regard.", "her": "", "choices": [{"es": "¿Bailas conmigo?", "fr": "Tu danses avec moi ?", "result": "win", "icon": "✅", "title": "CLASSIQUE QUI MARCHE", "herReply": "*sourit et fait signe de rejoindre*", "herFr": "*sourit et fait signe de rejoindre*", "text": "Trois mots. Direct. Elle t'a regardé en premier = signal positif.", "xp": 20}, {"es": "¡Esta música es increíble!", "fr": "Cette musique est incroyable !", "result": "ok", "icon": "🎵", "title": "PARTAGER L'EMOTION", "herReply": "*acquiesce et sourit*", "herFr": "*acquiesce et sourit*", "text": "Crée un moment partagé. Bonne étape intermédiaire.", "xp": 10}, {"es": "Hola, soy Pierre, soy de Francia.", "fr": "Salut, je suis Pierre, je suis de France.", "result": "fail", "icon": "😬", "title": "MAUVAIS TIMING", "herReply": "*ne t'entend pas*", "herFr": "*ne t'entend pas*", "text": "En boîte à 2h du mat, le mouvement précède les mots.", "xp": 3}]}, {"scene": "Vous dansez depuis quelques minutes. L'ambiance est bonne.", "her": "", "choices": [{"es": "No te escucho bien, ¿salimos un momento?", "fr": "Je t'entends pas bien, on sort une seconde ?", "result": "win", "icon": "🔥", "title": "STRATEGIQUE", "herReply": "*hésite, puis* Vale, un momento.", "herFr": "OK, une seconde.", "text": "Tu l'isoles naturellement. Dehors vous pouvez parler et créer une vraie connexion.", "xp": 25}, {"es": "¿Cómo te llamas?", "fr": "Comment tu t'appelles ?", "result": "ok", "icon": "😏", "title": "BASIQUE", "herReply": "¡LUCÍA!", "herFr": "LUCIA !", "text": "T'as son prénom. Continue et essaie de sortir du bruit.", "xp": 10}, {"es": "¿De dónde eres?", "fr": "T'es d'où ?", "result": "fail", "icon": "😬", "title": "QUESTION DE TOURISTE", "herReply": "*crie un truc que tu comprends pas*", "herFr": "*crie un truc que tu comprends pas*", "text": "Trop compliqué dans le bruit. Garde les questions pour dehors.", "xp": 3}]}, {"scene": "Vous êtes dehors. Il est 3h. La nuit continue.", "her": "Aquí se está mejor, ¿verdad?", "herFr": "C'est mieux ici, non ?", "choices": [{"es": "Sí, así puedo mirarte bien.", "fr": "Oui, comme ça je peux vraiment te voir.", "result": "win", "icon": "🔥", "title": "ELECTRIQUE", "herReply": "*rougit légèrement* Qué atrevido...", "herFr": "*rougit légèrement* T'es culotté...", "text": "Compliment direct plus tension créée. Elle est flattée même si elle joue la surprise.", "xp": 30}, {"es": "Sí. ¿Qué haces después de aquí?", "fr": "Oui. T'as quoi après ?", "result": "win", "icon": "✅", "title": "DIRECT ET BON", "herReply": "No sé aún... ¿por qué?", "herFr": "Je sais pas encore... pourquoi ?", "text": "Tu avances vers la suite de la nuit. Elle est ouverte.", "xp": 20}, {"es": "¿De dónde eres?", "fr": "T'es d'où ?", "result": "fail", "icon": "😬", "title": "RETOUR EN ARRIERE", "herReply": "De Barcelona...", "herFr": "De Barcelone...", "text": "Tu avais créé une tension, tu viens de la tuer avec une question de touriste.", "xp": 3}]}]}, {"id": "sc4", "emoji": "🚶", "title": "DANS LA RUE", "desc": "Approche en plein jour, Passeig de Gràcia.", "steps": [{"scene": "<strong>Passeig de Gràcia, 16h.</strong> Une fille marche seule, l'air détendu. Tu veux l'aborder.", "her": "", "choices": [{"es": "Oye, perdona. Sé que esto es un poco raro, pero me gustas.", "fr": "Hé, excuse-moi. Je sais que c'est un peu bizarre, mais tu me plais.", "result": "win", "icon": "✅", "title": "DIRECT AVEC DESARMENT", "herReply": "*s'arrête* Ay, qué cosa más bonita. Gracias.", "herFr": "*s'arrête* Oh, c'est mignon. Merci.", "text": "Tu nommes le malaise avant qu'il existe. Elle est désarmée et flattée.", "xp": 25}, {"es": "Perdona, ¿sabes dónde está la Sagrada Família?", "fr": "Excuse-moi, tu sais où est la Sagrada Família ?", "result": "ok", "icon": "😏", "title": "PRETEXTE CLASSIQUE", "herReply": "Sí, claro, tienes que ir por...", "herFr": "Oui, tu dois aller par...", "text": "Elle t'aide. Ensuite enchaîne sur une invitation à un café.", "xp": 10}, {"es": "Hola, ¿qué tal?", "fr": "Salut, ça va ?", "result": "fail", "icon": "😬", "title": "TROP VAGUE", "herReply": "Bien... ¿te conozco?", "herFr": "Bien... on se connaît ?", "text": "Trop vague pour une inconnue dans la rue. Sois plus direct.", "xp": 3}]}, {"scene": "Elle s'est arrêtée et te sourit. Tu dois avancer.", "her": "¿De dónde eres con ese acento tan bonito?", "herFr": "T'es d'où avec cet accent aussi mignon ?", "choices": [{"es": "¡De Francia! Y parece que el acento me ayuda aquí, ¿no?", "fr": "De France ! Et on dirait que l'accent m'aide ici, non ?", "result": "win", "icon": "🔥", "title": "JOUEUR", "herReply": "*rit* ¡Un poco sí!", "herFr": "*rit* Un peu oui !", "text": "Tu joues avec ton accent français au lieu de t'en excuser. Exactement ça.", "xp": 25}, {"es": "De París. ¿Conoces Francia?", "fr": "De Paris. Tu connais la France ?", "result": "ok", "icon": "😏", "title": "CORRECT", "herReply": "Un poco, estuve en París hace dos años.", "herFr": "Un peu, j'étais à Paris il y a deux ans.", "text": "Conversation classique qui marche. Pas d'étincelle particulière.", "xp": 10}, {"es": "Lo siento, mi español no es muy bueno...", "fr": "Désolé, mon espagnol est pas super...", "result": "fail", "icon": "😬", "title": "FAUSSE MODESTIE", "herReply": "Ah, no te preocupes...", "herFr": "Ah, t'inquiète pas...", "text": "Elle vient de complimenter ton accent et tu t'excuses. Contre-productif.", "xp": 0}]}, {"scene": "La conversation se passe très bien. 5 minutes dans la rue. Tu dois conclure.", "her": "", "choices": [{"es": "Oye, me caes muy bien. ¿Te apetece un café ahora?", "fr": "Hé, tu me plais vraiment. Tu veux un café maintenant ?", "result": "win", "icon": "🏆", "title": "MEILLEURE OPTION", "herReply": "Bueno... ¡vale, por qué no!", "herFr": "OK, pourquoi pas !", "text": "Proposition immédiate. C'est le meilleur moment pour convertir la rencontre.", "xp": 35}, {"es": "¿Me das tu número?", "fr": "Tu me donnes ton numéro ?", "result": "ok", "icon": "✅", "title": "BON AUSSI", "herReply": "*réfléchit* Vale, toma.", "herFr": "*réfléchit* OK, tiens.", "text": "T'as le numéro. Le café maintenant aurait été mieux.", "xp": 20}, {"es": "Ha sido un placer. Hasta luego.", "fr": "C'était super de te rencontrer. Salut.", "result": "fail", "icon": "😅", "title": "JOKER BRULE", "herReply": "Igualmente, cuídate.", "herFr": "Pareil, prends soin de toi.", "text": "Tu pars sans rien. Elle avait café pourquoi pas dans la tête. Raté.", "xp": 3}]}]}];
+
+
+var xp=0, learnedIds=new Set(), completedScenarios=new Set();
+var fcIndex=0, fcDeck=[], fcRevealed=false;
+var currentScenario=null, currentStep=0;
+var levels=[{min:0,label:'NOOB'},{min:60,label:'TOURISTE'},{min:150,label:'APPRENTI'},{min:280,label:'DRAGUEUR'},{min:450,label:'SEDUCTEUR'},{min:650,label:'DON JUAN'}];
+var catLabels={base:'BASES',drague:'DRAGUE',escalade:'ESCALADE',chambre:'CHAMBRE',sortie:'SORTIE',culture:'CULTURE',gag:'GAG',survie:'SURVIE'};
+
+function enterApp(){
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(function(){document.getElementById('splash').style.display='none';document.getElementById('app').classList.add('visible');},600);
+}
+function navTo(screen){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('screen-'+screen).classList.add('active');
+  document.getElementById('nav-'+screen).classList.add('active');
+  if(screen==='phrases') renderPhrases('all');
+  if(screen==='learn') initDeck();
+  if(screen==='guide') renderGuide();
+  if(screen==='scenarios') renderScenarioList();
+}
+function addXP(n){xp+=n;updateXP();showToast('+'+n+' XP');}
+function updateXP(){
+  var lv=levels[0];
+  for(var i=levels.length-1;i>=0;i--){if(xp>=levels[i].min){lv=levels[i];break;}}
+  document.getElementById('levelBadge').textContent=lv.label;
+  document.getElementById('xpHome').textContent=xp;
+  document.getElementById('learnedCount').textContent=learnedIds.size;
+  document.getElementById('scenariosDone').textContent=completedScenarios.size;
+  var nx=null;
+  for(var j=0;j<levels.length;j++){if(levels[j].min>xp){nx=levels[j];break;}}
+  var pct=nx?Math.min(100,((xp-lv.min)/(nx.min-lv.min))*100):100;
+  document.getElementById('xpBar').style.width=pct+'%';
+  document.getElementById('xpText').textContent=xp+' / '+(nx?nx.min:'MAX');
+}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2000);
+}
+function renderPhrases(cat){
+  var list=cat==='all'?phrases:phrases.filter(function(p){return p.cat===cat;});
+  var h='';
+  list.forEach(function(p){
+    var dots='';
+    for(var i=1;i<=3;i++) dots+='<div class="heat-dot'+(p.heat>=i?' on':'')+'"></div>';
+    h+='<div class="phrase-card'+(learnedIds.has(p.id)?' learned':'')+'" onclick="markLearned('+p.id+',this)">';
+    h+='<div class="phrase-cat">'+p.emoji+' '+(catLabels[p.cat]||p.cat)+'</div>';
+    h+='<div class="phrase-es">'+p.es+'</div>';
+    h+='<div class="phrase-fr">'+p.fr+'</div>';
+    h+='<div class="pron">'+p.pron+'</div>';
+    h+='<div class="phrase-tip">&#128161; '+p.tip+'</div>';
+    h+='<div class="heat-row"><span>Niveau drague :</span><div class="heat-dots">'+dots+'</div></div>';
+    h+='</div>';
+  });
+  document.getElementById('phraseList').innerHTML=h;
+}
+function filterCat(cat,el){
+  document.querySelectorAll('.cat-chip').forEach(function(c){c.classList.remove('active');});
+  el.classList.add('active');renderPhrases(cat);
+}
+function markLearned(id,el){
+  if(!learnedIds.has(id)){learnedIds.add(id);addXP(10);el.classList.add('learned');updateXP();}
+}
+function initDeck(){
+  fcDeck=flashcards.slice().sort(function(){return Math.random()-.5;});
+  fcIndex=0;fcRevealed=false;renderFC();
+}
+function renderFC(){
+  if(fcIndex>=fcDeck.length){
+    document.getElementById('fcEmoji').textContent='';
+    document.getElementById('fcQ').textContent='DECK TERMINE !';
+    document.getElementById('fcWord').textContent='Tu geres !';
+    document.getElementById('fcAnswer').classList.remove('visible');
+    document.getElementById('fcButtons').style.display='none';
+    document.getElementById('fcNext').style.display='block';
+    document.getElementById('fcHint').style.display='none';
+    document.getElementById('fcProgress').textContent=fcDeck.length+' / '+fcDeck.length;
+    return;
+  }
+  var c=fcDeck[fcIndex];
+  document.getElementById('fcEmoji').textContent=c.emoji;
+  document.getElementById('fcQ').textContent='Traduis en espagnol :';
+  document.getElementById('fcWord').textContent=c.q;
+  document.getElementById('fcAnswer').textContent=c.a+'\n'+c.pron;
+  document.getElementById('fcAnswer').classList.remove('visible');
+  document.getElementById('fcButtons').style.display='none';
+  document.getElementById('fcNext').style.display='none';
+  document.getElementById('fcHint').style.display='block';
+  document.getElementById('fcProgress').textContent=(fcIndex+1)+' / '+fcDeck.length;
+  fcRevealed=false;
+}
+function revealCard(){
+  if(fcRevealed||fcIndex>=fcDeck.length) return;
+  fcRevealed=true;
+  document.getElementById('fcAnswer').classList.add('visible');
+  document.getElementById('fcButtons').style.display='flex';
+  document.getElementById('fcHint').style.display='none';
+}
+function nextCard(ok){if(ok) addXP(15);fcIndex++;fcRevealed=false;renderFC();}
+function newDeck(){initDeck();}
+function openCtx(key){
+  var ctx=contexts[key];
+  document.getElementById('modalTitle').textContent=ctx.name;
+  document.getElementById('modalSub').textContent=ctx.sub;
+  var h='';
+  ctx.phrases.forEach(function(p){
+    h+='<div class="modal-phrase">';
+    h+='<div class="mp-es">'+p.es+'</div>';
+    h+='<div class="mp-fr">'+p.fr+'</div>';
+    h+='<div class="mp-tip">&#128161; '+p.tip+'</div>';
+    h+='</div>';
+  });
+  document.getElementById('modalContent').innerHTML=h;
+  document.getElementById('modalOverlay').classList.add('open');
+  addXP(5);
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function closeModalBg(e){if(e.target===document.getElementById('modalOverlay')) closeModal();}
+function renderGuide(){
+  var qh='';
+  quartiers.forEach(function(q,i){
+    qh+='<div class="quartier-card">';
+    qh+='<div class="quartier-header" onclick="toggleQ('+i+')">';
+    qh+='<div class="quartier-emoji">'+q.emoji+'</div>';
+    qh+='<div><div class="quartier-name">'+q.name+'</div><div class="quartier-vibe">'+q.vibe+'</div></div>';
+    qh+='<div id="qArrow'+i+'" style="margin-left:auto;color:var(--muted);font-size:18px;transition:transform .2s">&#8250;</div>';
+    qh+='</div>';
+    qh+='<div class="quartier-body" id="qBody'+i+'">';
+    qh+='<div style="font-size:12px;color:var(--text);line-height:1.7;margin-bottom:10px">'+q.body+'</div>';
+    q.places.forEach(function(p,pi){
+      if(pi>0) qh+='<hr style="border:none;border-top:1px solid rgba(255,255,255,.05);margin:6px 0">';
+      qh+='<div class="place-row">';
+      qh+='<div class="place-name">'+p.name+'</div>';
+      qh+='<div class="place-addr">&#128205; '+p.addr+'</div>';
+      qh+='<div class="place-tip">&#128161; '+p.tip+'</div>';
+      var tags='';
+      p.tags.forEach(function(t){tags+='<span class="place-tag">'+t+'</span>';});
+      qh+='<div class="place-tags">'+tags+'</div></div>';
+    });
+    qh+='</div></div>';
+  });
+  document.getElementById('quartiersContainer').innerHTML=qh;
+  var th='';
+  guideTips.forEach(function(t){
+    th+='<div class="guide-tip-card"><div class="guide-tip-icon">'+t.icon+'</div><div class="guide-tip-text">'+t.text+'</div></div>';
+  });
+  document.getElementById('guideTipsContainer').innerHTML=th;
+}
+function toggleQ(i){
+  var b=document.getElementById('qBody'+i);
+  var a=document.getElementById('qArrow'+i);
+  var open=b.classList.contains('open');
+  b.classList.toggle('open',!open);
+  a.style.transform=open?'':'rotate(90deg)';
+  if(!open) addXP(3);
+}
+function renderScenarioList(){
+  document.getElementById('scenarioListContainer').style.display='flex';
+  document.getElementById('scenarioGame').style.display='none';
+  var h='';
+  scenarios.forEach(function(sc){
+    var done=completedScenarios.has(sc.id);
+    h+='<div class="scenario-entry'+(done?' done':'')+'" onclick="startScenario(\''+sc.id+'\')">';
+    h+='<div class="sc-emoji">'+sc.emoji+'</div>';
+    h+='<div class="sc-info"><div class="sc-title">'+sc.title+'</div><div class="sc-desc">'+sc.desc+'</div></div>';
+    h+=done?'<div class="sc-status">OK &#10003;</div>':'<div style="color:var(--muted);font-size:20px">&#8250;</div>';
+    h+='</div>';
+  });
+  document.getElementById('scenarioListContainer').innerHTML=h;
+}
+function startScenario(id){
+  var found=null;
+  for(var i=0;i<scenarios.length;i++){if(scenarios[i].id===id){found=scenarios[i];break;}}
+  currentScenario=found;currentStep=0;
+  document.getElementById('scenarioListContainer').style.display='none';
+  document.getElementById('scenarioGame').style.display='flex';
+  renderStep();
+}
+function renderStep(){
+  var sc=currentScenario, step=sc.steps[currentStep], total=sc.steps.length;
+  var h='<div class="sc-step-counter">ETAPE '+(currentStep+1)+' / '+total+' &mdash; '+sc.emoji+' '+sc.title+'</div>';
+  h+='<div class="sc-ctx-card"><div class="sc-ctx-label">LA SCENE</div>';
+  h+='<div class="sc-scene">'+step.scene+'</div>';
+  if(step.her){h+='<div class="sc-her">'+step.her+'</div><div style="font-size:11px;color:var(--muted);margin-top:3px;font-style:italic">'+step.herFr+'</div>';}
+  h+='</div>';
+  h+='<div style="font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:700">TA REPLIQUE :</div>';
+  h+='<div class="sc-choices">';
+  step.choices.forEach(function(c,i){
+    h+='<div class="sc-choice" onclick="chooseOption('+i+')">';
+    h+='<div class="sc-choice-es">'+c.es+'</div>';
+    h+='<div class="sc-choice-fr">'+c.fr+'</div></div>';
+  });
+  h+='</div>';
+  h+='<button class="btn btn-ghost" onclick="renderScenarioList()" style="font-size:12px;padding:10px">&larr; Retour aux scenarios</button>';
+  document.getElementById('scenarioGame').innerHTML=h;
+}
+function chooseOption(idx){
+  var step=currentScenario.steps[currentStep], choice=step.choices[idx];
+  addXP(choice.xp||5);
+  var isLast=(currentStep>=currentScenario.steps.length-1);
+  var h='<div class="sc-step-counter">ETAPE '+(currentStep+1)+' / '+currentScenario.steps.length+' &mdash; '+currentScenario.emoji+' '+currentScenario.title+'</div>';
+  h+='<div class="sc-result '+choice.result+'">';
+  h+='<div class="sc-result-icon">'+choice.icon+'</div>';
+  h+='<div class="sc-result-title">'+choice.title+'</div>';
+  h+='<div class="sc-result-text">'+choice.text+'</div>';
+  if(choice.herReply){h+='<div class="sc-result-her">'+choice.herReply+'</div><div style="font-size:11px;color:var(--muted);font-style:italic;margin-top:2px">'+choice.herFr+'</div>';}
+  h+='<div style="font-size:12px;color:var(--gold);font-weight:700;margin-top:8px">+'+(choice.xp||5)+' XP</div></div>';
+  if(isLast){
+    completedScenarios.add(currentScenario.id);updateXP();
+    h+='<div class="card" style="text-align:center"><div style="font-size:32px;margin-bottom:8px">&#127942;</div>';
+    h+='<div style="font-size:20px;letter-spacing:2px;color:var(--gold);font-weight:700">SCENARIO TERMINE</div>';
+    h+='<div style="font-size:12px;color:var(--muted);margin-top:4px">Pret pour Barcelone.</div></div>';
+    h+='<div class="btn-row">';
+    h+='<button class="btn btn-ghost" onclick="startScenario(\''+currentScenario.id+'\')">Rejouer</button>';
+    h+='<button class="btn btn-primary" onclick="renderScenarioList()">Autres scenarios</button></div>';
+  } else {
+    h+='<button class="btn btn-primary" onclick="nextStep()">Suite &rarr; (etape '+(currentStep+2)+')</button>';
+  }
+  h+='<button class="btn btn-ghost" onclick="renderScenarioList()" style="font-size:12px;padding:10px">&larr; Retour</button>';
+  document.getElementById('scenarioGame').innerHTML=h;
+}
+function nextStep(){currentStep++;renderStep();}
+updateXP();
+initDeck();
+</script>
+</body>
+</html>
